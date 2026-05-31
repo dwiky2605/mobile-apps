@@ -1,0 +1,435 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Praktikum PAB 2026',
+      theme: ThemeData(
+        useMaterial3: true,
+      ),
+      home: const WelcomeScreen(), 
+    );
+  }
+}
+
+// ==================== HALAMAN 1: WELCOME SCREEN ====================
+class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Text(
+                'Welcome to',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'PRAKTIKUM PAB 2026',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black54,
+                ),
+              ),
+              const SizedBox(height: 30),
+
+              // NBI / NIM Pengguna
+              const Text(
+                '1462300076',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              Image.asset(
+                'assets/foto.jpeg',
+                height: 200,
+                width: 200,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 200,
+                    width: 200,
+                    color: Colors.grey[200],
+                    child: const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Center(
+                        child: Text(
+                          'Gambar gagal dimuat!\n1. Cek folder coba_project/assets/\n2. Cek baris assets di pubspec.yaml',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+
+              // Nama Lengkap Pengguna
+              const Text(
+                'Dwiky Taufik Asmoro',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: double.infinity,
+                height: 45,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const MainMovieScreen()),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF82CDA4), // Warna hijau pastel
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: const Text(
+                    'Masuk',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== CONTAINER NAVIGASI BAWAH (MAIN SCREEN) ====================
+class MainMovieScreen extends StatefulWidget {
+  const MainMovieScreen({super.key});
+
+  @override
+  State<MainMovieScreen> createState() => _MainMovieScreenState();
+}
+
+class _MainMovieScreenState extends State<MainMovieScreen> {
+  int _currentIndex = 0;
+
+  // Struktur Data Mandiri untuk 6 film fiksi pahlawan super
+  final List<Map<String, String>> movieData = [
+    {
+      'title': 'IRON MAN',
+      'subtitle': 'TONY STARK',
+      'image': 'assets/ironman.jpg',
+      'desc': 'Genius, billionaire, playboy, philanthropist. Tony Stark creates a high-tech suit of armor to combat evil after being held captive.',
+    },
+    {
+      'title': 'SPIDER-MAN',
+      'subtitle': 'PETER PARKER',
+      'image': 'assets/spiderman.jpg',
+      'desc': 'Peter Parker gains spider-like abilities after being bitten by a radioactive spider and must balance high school life with being a superhero.',
+    },
+    {
+      'title': 'THE AVENGERS',
+      'subtitle': 'EARTH\'S MIGHTIEST HEROES',
+      'image': 'assets/avengers.jpg',
+      'desc': 'Earth\'s mightiest heroes must come together and learn to fight as a team if they are to stop the mischievous Loki and his alien army.',
+    },
+    {
+      'title': 'THOR',
+      'subtitle': 'GOD OF THUNDER',
+      'image': 'assets/thor.jpg',
+      'desc': 'The powerful but arrogant god Thor is cast out of Asgard to live amongst humans on Earth, where he becomes one of their finest defenders.',
+    },
+    {
+      'title': 'CAPTAIN AMERICA',
+      'subtitle': 'THE FIRST AVENGER',
+      'image': 'assets/captain.jpg',
+      'desc': 'Steve Rogers volunteers for a top-secret research project that turns him into Captain America, a superhero dedicated to defending America\'s ideals.',
+    },
+    {
+      'title': 'BLACK PANTHER',
+      'subtitle': 'KING T\'CHALLA',
+      'image': 'assets/black_panther.jpg',
+      'desc': 'T\'Challa, heir to the hidden but advanced kingdom of Wakanda, must step forward to lead his people into a new future and confront a challenger.',
+    },
+  ];
+
+  // State untuk menampung film apa yang sedang aktif dipilih
+  late Map<String, String> selectedMovie;
+
+  @override
+  void initState() {
+    super.initState();
+    // Inisialisasi awal default memakai data film indeks ke-0 (Iron Man)
+    selectedMovie = movieData[0];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> screens = [
+      MovieHomeScreen(
+        movies: movieData,
+        onMovieSelected: (movie) {
+          setState(() {
+            selectedMovie = movie; // Ganti detail data target
+            _currentIndex = 1;     // Otomatis lompat ke tab Detail Movie
+          });
+        },
+      ),
+      MovieDetailScreen(movie: selectedMovie),
+    ];
+
+    return Scaffold(
+      body: screens[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
+        backgroundColor: Colors.white,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.movie),
+            label: 'Movie',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ==================== HALAMAN 2: HOME (GRID 6 KOTAK GAMBAR) ====================
+class MovieHomeScreen extends StatelessWidget {
+  final List<Map<String, String>> movies;
+  final Function(Map<String, String>) onMovieSelected;
+
+  const MovieHomeScreen({
+    super.key,
+    required this.movies,
+    required this.onMovieSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+        title: const Text(
+          'PRAKTIKUM PAB',
+          style: TextStyle(
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: GridView.builder(
+          itemCount: movies.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+            childAspectRatio: 1, 
+          ),
+          itemBuilder: (context, index) {
+            final movie = movies[index];
+            return GestureDetector(
+              onTap: () => onMovieSelected(movie),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.asset(
+                  movie['image']!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.redAccent.withOpacity(0.2),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        movie['title']!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// ==================== HALAMAN 3: DETAIL MOVIE VIEW ====================
+class MovieDetailScreen extends StatelessWidget {
+  final Map<String, String> movie;
+
+  const MovieDetailScreen({super.key, required this.movie});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF8E8E8E), 
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Tombol kembali manual ke halaman Welcome awal jika diperlukan
+              Padding(
+                padding: const EdgeInsets.only(left: 16.0, top: 16.0),
+                child: CircleAvatar(
+                  backgroundColor: Colors.black.withOpacity(0.5),
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              ),
+              
+              // Frame Poster Gambar Utama Dinamis
+              Center(
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.8,
+                  margin: const EdgeInsets.symmetric(vertical: 20),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.3),
+                        blurRadius: 10,
+                        offset: const Offset(0, 5),
+                      )
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      movie['image']!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          height: 350,
+                          color: Colors.red[900],
+                          padding: const EdgeInsets.all(20),
+                          child: Center(
+                            child: Text(
+                              '${movie['subtitle']}\n${movie['title']}\n\n(Poster Image Missing)',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white, 
+                                fontWeight: FontWeight.bold, 
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+
+              // Tombol Play Tengah
+              Center(
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.6,
+                  height: 45,
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      elevation: 2,
+                    ),
+                    child: const Text(
+                      'Play',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Deskripsi Dinamis sesuai film pilihan
+              Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Text(
+                  movie['desc']!,
+                  textAlign: TextAlign.justify,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.black87,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
